@@ -11,9 +11,17 @@ description: >-
 Search is a smaller lever than packaging and a bigger one than people think for evergreen videos.
 For a video aimed at the subscriber feed, say so and spend the effort on `/yt-package` instead.
 
+```bash
+python3 desc.py --title "..." --query "how to edit faster" --first "line one" --first "line two" \
+                --link "https://..." --chapters chapters.json --notes "what the video covers"
+```
+
+`desc.py` assembles the description in the right order and runs the query test: for each query you
+want to win, it says which of its words are missing from the title and the first two lines.
+
 ## Before you write
 
-1. Read `~/.claude/youtube/voice.md` if it exists. That is the user's voice profile: how they talk
+1. Read the voice profile - `~/.claude/youtube/voice.md`, or `voice.md` in the project root outside Claude Code - if it exists. That is the user's voice profile: how they talk
    on camera, the words they never use, who they are talking to, what they will not claim. If it
    does not exist, ask for **three of their own videos**, read or transcribe them, infer the voice,
    and write the file. A script in the wrong voice is worse than no script, because they have to

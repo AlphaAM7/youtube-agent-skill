@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """title.py - lint a YouTube title and thumbnail pairing before you publish it.
 
     python3 title.py --title "..." --thumb "AI RAN IT"
@@ -20,7 +21,27 @@ VAGUE = {"amazing","incredible","insane","crazy","huge","massive","ultimate","be
 STOP = {"the","a","an","of","for","to","in","on","and","or","is","are","with","your","you","my","i",
         "this","that","it","how","what","why"}
 
+
 def words(t): return re.findall(r"[a-z0-9']+", t.lower())
+
+
+def all_caps(w):
+    """True for tokens like AI, CEO or NASA2026 - at least two letters, no lowercase."""
+    letters = [c for c in w if c.isalpha()]
+    return len(letters) >= 2 and all(c.isupper() for c in letters)
+
+
+def take(args, flag):
+    """Remove `flag value` from args and return value; None when the flag is absent."""
+    if flag not in args:
+        return None
+    i = args.index(flag)
+    if i + 1 >= len(args):
+        sys.exit(f"title.py: {flag} needs a value")
+    val = args[i + 1]
+    del args[i:i + 2]
+    return val
+
 
 def check(title, thumb=None):
     t = title.strip()
@@ -32,7 +53,7 @@ def check(title, thumb=None):
     if n > MOBILE:
         head = t[:MOBILE].rsplit(" ", 1)[0]
         issues.append(("mobile", f'a mobile feed shows about "{head}..." - check the subject survives'))
-    caps = [w for w in t.split() if len(w) > 2 and w.isupper()]
+    caps = [w for w in t.split() if all_caps(w)]
     if len(caps) > 2: issues.append(("shouting", f"{len(caps)} all-caps words - two is the ceiling before it reads as spam"))
     elif caps: good.append(f"{len(caps)} all-caps word for emphasis")
     v = [w for w in words(t) if w in VAGUE]
@@ -53,8 +74,10 @@ def check(title, thumb=None):
             good.append("thumbnail and title carry different words")
         if len(words(thumb)) > 4:
             issues.append(("thumb-length", f"{len(words(thumb))} words on the thumbnail - three is the ceiling at feed size"))
-    score = max(0, min(100, 100 - 14 * len(issues) + 4 * len(good)))
+    # Cap the good-tag bonus: padding a title with harmless extras must not buy back a real issue.
+    score = max(0, min(100, 100 - 14 * len(issues) + 4 * min(len(good), 3)))
     return {"title": t, "chars": n, "score": score, "issues": issues, "good": good}
+
 
 def show(r):
     print(f'\n  "{r["title"]}"')
@@ -62,20 +85,25 @@ def show(r):
     for k, m in r["issues"]: print(f"    x  {k:<12} {m}")
     for m in r["good"]:      print(f"    ok              {m}")
 
-def main():
-    a = sys.argv[1:]
-    as_json = "--json" in a; a = [x for x in a if x != "--json"]
-    thumb = a[a.index("--thumb") + 1] if "--thumb" in a else None
-    if "--title" in a:
-        rows = [check(a[a.index("--title") + 1], thumb)]
+
+def main(argv=None):
+    a = list(sys.argv[1:] if argv is None else argv)
+    as_json = "--json" in a
+    a = [x for x in a if x != "--json"]
+    thumb = take(a, "--thumb")
+    title = take(a, "--title")
+    if title is not None:
+        rows = [check(title, thumb)]
     elif a and os.path.exists(a[0]):
-        rows = [check(l, thumb) for l in open(a[0]).read().splitlines() if l.strip()]
+        with open(a[0], encoding="utf-8", errors="replace") as fh:
+            rows = [check(l, thumb) for l in fh.read().splitlines() if l.strip()]
     else:
         print(__doc__); sys.exit(1)
     rows.sort(key=lambda r: -r["score"])
     if as_json: print(json.dumps(rows, indent=1)); return
     for r in rows: show(r)
     print()
+
 
 if __name__ == "__main__":
     main()

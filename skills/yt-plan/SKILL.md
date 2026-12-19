@@ -12,9 +12,18 @@ description: >-
 A plan that does not fit the week is a list of regrets. Ask two questions before writing anything:
 **how many hours do you actually have**, and **what is already half-made**.
 
+```bash
+python3 plan.py --hours 9 --anchor "retention teardown" --cheap "comment-reply clip" \
+                --days mon,wed,sat --made "half the script for the teardown"
+```
+
+The tool builds the week (one anchor, one cheap video, three Shorts) inside your hours, drops the
+cheap one first when it does not fit, and prints the honest hours line. Effort numbers are
+estimates - override them with `--anchor-hours`, `--cheap-hours`, `--short-hours`.
+
 ## Before you write
 
-1. Read `~/.claude/youtube/voice.md` if it exists. That is the user's voice profile: how they talk
+1. Read the voice profile - `~/.claude/youtube/voice.md`, or `voice.md` in the project root outside Claude Code - if it exists. That is the user's voice profile: how they talk
    on camera, the words they never use, who they are talking to, what they will not claim. If it
    does not exist, ask for **three of their own videos**, read or transcribe them, infer the voice,
    and write the file. A script in the wrong voice is worse than no script, because they have to

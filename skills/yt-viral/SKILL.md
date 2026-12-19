@@ -14,6 +14,7 @@ median**, which is the only version of the question that is about the video.
 
 ```bash
 python3 swipe.py collected.json --min 2.0
+python3 collect.py raw_ytdlp.json --out collected.json   # turn a yt-dlp dump into the input
 ```
 
 ## Collecting the input

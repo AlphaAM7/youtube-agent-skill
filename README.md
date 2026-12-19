@@ -13,6 +13,14 @@ channel, not by how big the channel is.
 
 **Nothing gets published until you do it.** These skills write. You upload.
 
+## Requirements
+
+- Python 3.9+ for the tools - standard library only, nothing to `pip install`.
+- Linux, macOS or Windows. On Windows use `python` wherever the docs say `python3`.
+- Claude Code is the primary runtime; the `SKILL.md` folders follow the portable agent-skills
+  format, so other runtimes that read skills can use them too (the voice profile then lives in the
+  project root instead of `~/.claude/youtube/`).
+
 ## Install
 
 Paste this into Claude:
@@ -63,7 +71,7 @@ because you have to say the words out loud.
 | `/yt-chapters` | Chapters from a transcript, validated against YouTube's own rules so they render. |
 | `/yt-audit` | The whole channel, ending in ONE fix rather than twenty. |
 
-## The six tools
+## The tools
 
 Every one of these runs on a clean Python 3 with no dependencies. They are the reason the skills are
 not just prompts.
@@ -72,10 +80,44 @@ not just prompts.
 python3 skills/yt-script/hookscore.py --hook "one line"        # 5-property hook panel
 python3 skills/yt-package/title.py --title "..." --thumb "..." # title + thumbnail linter
 python3 skills/yt-edit/deadair.py transcript.srt               # edit decision list
+python3 skills/yt-edit/transcribe.py video.mp4                 # whisperx wrapper (optional, not bundled)
 python3 skills/yt-chapters/chapters.py transcript.srt          # validated chapters
 python3 skills/yt-retention/retention.py retention.csv         # where they left, and why
+python3 skills/yt-viral/collect.py raw.json                    # yt-dlp JSON -> collected.json
 python3 skills/yt-viral/swipe.py collected.json --min 2.0      # outliers by own-channel multiple
+python3 skills/yt-shorts/shorts.py transcript.srt              # the Shorts inside a long video
+python3 skills/yt-seo/desc.py --title "..." --query "..."      # description + query test
+python3 skills/yt-plan/plan.py --hours 9                       # a week that fits your hours
+python3 skills/yt-comment/triage.py comments.txt               # piles + repeated questions
+python3 skills/yt-audit/audit.py channel_folder/               # whole channel, ending in ONE fix
 ```
+
+Every tool prints a readable report by default and `--json` for anything that consumes it.
+Runnable sample inputs for all six live in [`examples/`](examples/README.md).
+
+## Repo layout
+
+```
+skills/yt-<name>/SKILL.md     the instruction for one skill
+skills/yt-<name>/*.py        its tools (only some skills have them)
+skills/yt-script/hooks.json  the 21 hook formulas, shared by hookscore and swipe
+templates/voice.md          your voice profile, read by every skill
+examples/                   sample inputs for every tool
+tests/                      the unit test suite (stdlib unittest)
+```
+
+## Development
+
+No dependencies, no build step:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+CI runs the same suite on Linux, macOS and Windows across Python versions. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the rules a new skill or tool has to follow,
+[CHANGELOG.md](CHANGELOG.md) for what changed, and [SECURITY.md](SECURITY.md) for the threat model
+(the tools are local-only: they read the files you give them and make no network requests).
 
 ## The fine print
 
@@ -83,7 +125,7 @@ The part most packs leave out.
 
 **It does not publish.** YouTube's Data API would allow it with your own OAuth, which makes this
 pack different from the LinkedIn and Instagram ones, where posting is not available at all. It is
-still not built here: every skill ends in a block you copy and a question — ship it, or change it?
+still not built here: every skill ends in a block you copy and a question - ship it, or change it?
 Anything that claims to run your channel unattended should be read with that distinction in mind.
 
 **`hookscore.py` is a heuristic, not a predictor.** The panel was built and calibrated against 74

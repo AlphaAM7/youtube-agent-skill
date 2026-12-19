@@ -10,9 +10,17 @@ description: >-
 
 An audit that lists twenty problems is a way of avoiding the one that matters. This ends in ONE fix.
 
+```bash
+python3 audit.py channel_folder/          # titles.txt, hooks.txt, retention.csv, uploads.txt
+python3 audit.py channel_folder/ --json
+```
+
+Drop whatever exports you have into one folder and the tool scores each area, worst first, and
+names the single fix. It reuses the other skills' checkers, so install all yt-* folders together.
+
 ## Before you write
 
-1. Read `~/.claude/youtube/voice.md` if it exists. That is the user's voice profile: how they talk
+1. Read the voice profile - `~/.claude/youtube/voice.md`, or `voice.md` in the project root outside Claude Code - if it exists. That is the user's voice profile: how they talk
    on camera, the words they never use, who they are talking to, what they will not claim. If it
    does not exist, ask for **three of their own videos**, read or transcribe them, infer the voice,
    and write the file. A script in the wrong voice is worse than no script, because they have to

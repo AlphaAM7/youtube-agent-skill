@@ -1,0 +1,30 @@
+[
+ {
+  "channel": "Small Channel",
+  "title": "I tried posting daily for 30 days",
+  "views": 30000,
+  "url": "https://www.youtube.com/watch?v=a",
+  "duration": 612
+ },
+ {
+  "channel": "Small Channel",
+  "title": "Why your first 30 seconds lose everyone",
+  "views": 12000,
+  "url": "https://www.youtube.com/watch?v=b",
+  "duration": 480
+ },
+ {
+  "channel": "Small Channel",
+  "title": "The mistake everyone makes with thumbnails",
+  "views": 8000,
+  "url": "https://www.youtube.com/watch?v=c",
+  "duration": 301
+ },
+ {
+  "channel": "Small Channel",
+  "title": "My camera settings, explained",
+  "views": 9000,
+  "url": "https://www.youtube.com/watch?v=d",
+  "duration": 725
+ }
+]

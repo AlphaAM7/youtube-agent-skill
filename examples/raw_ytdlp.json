@@ -1,0 +1,11 @@
+{
+  "_type": "playlist",
+  "channel": "Small Channel",
+  "entries": [
+    {"id": "a", "title": "I tried posting daily for 30 days", "view_count": 30000, "duration": 612},
+    {"id": "b", "title": "Why your first 30 seconds lose everyone", "view_count": 12000, "duration": 480},
+    {"id": "c", "title": "The mistake everyone makes with thumbnails", "view_count": 8000, "duration": 301},
+    {"id": "d", "title": "My camera settings, explained", "view_count": 9000, "duration": 725},
+    {"id": "e", "title": "A video with no view count yet"}
+  ]
+}

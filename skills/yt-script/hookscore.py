@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """hookscore.py - score a YouTube hook before you waste a take on it.
 
 Five properties, 0-100 each, and a verdict that is 60% the mean and 40% the weakest one. The
@@ -17,18 +18,53 @@ all. Treat a low score as a reason to look again, never a high score as a promis
 import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FORMULAS = json.load(open(os.path.join(HERE, "hooks.json")))["hooks"]
+_FORMULAS = None
 
 FILLER = {"basically","actually","literally","just","really","very","so","kind","sort","like",
           "guys","hey","welcome","today","video","subscribe","channel"}
 VAGUE = {"amazing","incredible","insane","crazy","huge","massive","game","changer","secret",
          "powerful","ultimate","best","revolutionary","mind","blowing","unbelievable"}
-CONCRETE = re.compile(r"\b(\d[\d,.]*\s?(%|k|m|x|s|m|h)?|\$\d|\d+\s?(second|minute|hour|day|week|month|year)s?)\b", re.I)
+CONCRETE = re.compile(r"\b(\d[\d,.]*\s?(%|k|m|x|s|h)?|\$\d|\d+\s?(second|minute|hour|day|week|month|year)s?)\b", re.I)
 YOU = re.compile(r"\b(you|your|you're|youre|yourself)\b", re.I)
 STAKE = re.compile(r"\b(lose|lost|wasting|waste|quit|fail|broke|cost|risk|before|stop|never|die|dying|dead)\b", re.I)
 CURIOSITY = re.compile(r"\b(why|how|what|which|until|before|but|nobody|almost|except|reason|actually)\b", re.I)
 
+FIX = {
+ "SPECIFICITY": "swap one adjective for a number, a name or a date",
+ "ADDRESS": "say 'you' in the first six words",
+ "STAKES": "name what it costs them to keep doing it the current way",
+ "CURIOSITY": "cut the half of the sentence that answers itself",
+ "BREVITY": "9 to 24 words. Read it out loud and stop where you run out of breath",
+}
+
+
+def formulas():
+    """The 21 hook formulas, loaded once from hooks.json next to this file."""
+    global _FORMULAS
+    if _FORMULAS is None:
+        path = os.path.join(HERE, "hooks.json")
+        try:
+            with open(path, encoding="utf-8") as fh:
+                _FORMULAS = json.load(fh)["hooks"]
+        except (OSError, ValueError, KeyError) as exc:
+            sys.exit(f"hookscore: cannot read hook formulas from {path}: {exc}")
+    return _FORMULAS
+
+
+def take(args, flag):
+    """Remove `flag value` from args and return value; None when the flag is absent."""
+    if flag not in args:
+        return None
+    i = args.index(flag)
+    if i + 1 >= len(args):
+        sys.exit(f"hookscore: {flag} needs a value")
+    val = args[i + 1]
+    del args[i:i + 2]
+    return val
+
+
 def words(t): return re.findall(r"[a-z0-9'%$.]+", t.lower())
+
 
 def specificity(t):
     w = words(t)
@@ -41,14 +77,17 @@ def specificity(t):
     s += min(18, 6 * sum(1 for x in t.split()[1:] if x[:1].isupper()))
     return max(0, min(100, s))
 
+
 def address(t):
     n = len(YOU.findall(t))
     first = 30 if YOU.search(" ".join(t.split()[:6])) else 0
     return max(0, min(100, 26 + n * 20 + first))
 
+
 def stakes(t):
     n = len(STAKE.findall(t))
     return max(0, min(100, 22 + n * 26 + (14 if CONCRETE.search(t) else 0)))
+
 
 def curiosity(t):
     n = len(CURIOSITY.findall(t))
@@ -56,6 +95,7 @@ def curiosity(t):
     # a hook that resolves itself has no gap left
     closed = -18 if re.search(r"\b(because|so that|which means)\b", t, re.I) else 0
     return max(0, min(100, 24 + n * 17 + q + closed))
+
 
 def brevity(t):
     n = len(words(t))
@@ -65,15 +105,18 @@ def brevity(t):
     if n < 9:  return max(30, 100 - (9 - n) * 11)
     return max(10, 100 - (n - 24) * 7)
 
+
 PROPS = [("SPECIFICITY", specificity), ("ADDRESS", address), ("STAKES", stakes),
          ("CURIOSITY", curiosity), ("BREVITY", brevity)]
 
+
 def classify(t):
     best, hits = None, 0
-    for f in FORMULAS:
+    for f in formulas():
         n = sum(1 for p in f["match"] if re.search(p, t, re.I))
         if n > hits: best, hits = f, n
     return (best["name"] if best else "Unclassified"), hits
+
 
 def score(t):
     parts = {n: fn(t) for n, fn in PROPS}
@@ -82,7 +125,9 @@ def score(t):
     name, hits = classify(t)
     return parts, verdict, name, hits
 
+
 def band(v): return "STRONG" if v >= 72 else "WORKABLE" if v >= 55 else "WEAK"
+
 
 def report(t, parts, verdict, name, hits):
     print(f"\n  {t.strip()}")
@@ -94,24 +139,19 @@ def report(t, parts, verdict, name, hits):
     low = min(parts, key=parts.get)
     print(f"    weakest      {low} - {FIX[low]}")
 
-FIX = {
- "SPECIFICITY": "swap one adjective for a number, a name or a date",
- "ADDRESS": "say 'you' in the first six words",
- "STAKES": "name what it costs them to keep doing it the current way",
- "CURIOSITY": "cut the half of the sentence that answers itself",
- "BREVITY": "9 to 24 words. Read it out loud and stop where you run out of breath",
-}
 
-def main():
-    a = sys.argv[1:]
+def main(argv=None):
+    a = list(sys.argv[1:] if argv is None else argv)
     as_json = "--json" in a
     a = [x for x in a if x != "--json"]
-    if "--hook" in a:
-        lines = [a[a.index("--hook") + 1]]
+    one = take(a, "--hook")
+    if one is not None:
+        lines = [one]
     elif a and os.path.exists(a[0]):
-        lines = [l for l in open(a[0]).read().splitlines() if l.strip()]
+        with open(a[0], encoding="utf-8", errors="replace") as fh:
+            lines = [l for l in fh.read().splitlines() if l.strip()]
     else:
-        print(__doc__); sys.exit(1 if not a else 0)
+        print(__doc__); sys.exit(1 if a else 0)
     out = []
     for t in lines:
         parts, verdict, name, hits = score(t)
@@ -124,6 +164,7 @@ def main():
         report(r["hook"], r["properties"], r["verdict"], r["formula"], r["matched"])
     if len(out) > 1:
         print(f"\n  winner: {out[0]['hook'].strip()}  ({out[0]['verdict']}, {out[0]['band']})\n")
+
 
 if __name__ == "__main__":
     main()

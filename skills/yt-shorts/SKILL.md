@@ -11,6 +11,15 @@ description: >-
 A Short cut out of a long video is not a clip of the best moment. It is a moment that **survives
 without the video around it**, which is a much smaller set.
 
+```bash
+python3 shorts.py transcript.srt                  # rank the Shorts hiding in a long video
+python3 shorts.py transcript.srt --ffmpeg video.mp4          # plus the cut commands
+python3 shorts.py transcript.srt --ffmpeg video.mp4 --vertical  # 9:16 crop for Shorts
+```
+
+The tool finds spans that open on a thought, contain a turn and end on a line - and it refuses to
+open on a channel greeting. It never cuts anything: you get the ffmpeg command and you run it.
+
 ## Picking
 
 Read the transcript and find spans of 20-55 seconds where all three are true:

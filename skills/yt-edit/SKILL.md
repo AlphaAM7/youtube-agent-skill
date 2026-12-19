@@ -16,8 +16,17 @@ python3 deadair.py transcript.srt              # srt, vtt or whisper json
 python3 deadair.py transcript.srt --floor 0.35 --json
 ```
 
-No transcript yet? Ask for one, or produce one first - `whisper`, `faster-whisper`, or the caption
-track YouTube generates on an unlisted upload all work. Do not guess at timings.
+No transcript yet? Ask for one, or produce one first - whisperx through `transcribe.py`, whisper,
+faster-whisper, or the caption track YouTube generates on an unlisted upload all work. Do not guess
+at timings.
+
+```bash
+python3 transcribe.py video.mp4 --exe "C:\path\to\venvs\whisperx\Scripts\whisperx.exe"
+python3 transcribe.py video.mp4                       # if whisperx is on PATH or $WHISPERX
+```
+
+`transcribe.py` wraps whisperx - it is optional and not bundled. It writes a whisper-format JSON
+next to the video, which this skill and `/yt-chapters` and `/yt-shorts` all read.
 
 ## What it finds
 
